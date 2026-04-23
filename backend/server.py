@@ -325,7 +325,22 @@ async def checkout(data: CheckoutInput, user: dict = Depends(get_current_user)):
     b = await db.businesses.find_one({"id": data.business_id}, {"_id": 0})
     if not b:
         raise HTTPException(status_code=404, detail="Entreprise introuvable")
-    total = sum(float(i.get("price", 0)) * int(i.get("quantity", 1)) for i in data.items)
+    # Validate prices server-side to prevent client spoofing
+    validated_items = []
+    for it in data.items:
+        pid = it.get("product_id")
+        product = await db.products.find_one({"id": pid, "business_id": data.business_id}, {"_id": 0})
+        if not product:
+            raise HTTPException(status_code=400, detail=f"Produit invalide: {pid}")
+        qty = max(1, int(it.get("quantity", 1)))
+        validated_items.append({
+            "product_id": pid,
+            "name": product["name"],
+            "price": float(product["price"]),
+            "quantity": qty,
+        })
+    total = sum(i["price"] * i["quantity"] for i in validated_items)
+    data_items_authoritative = validated_items
     order_id = str(uuid.uuid4())[:8].upper()
 
     # Build pre-filled WhatsApp message
@@ -335,8 +350,8 @@ async def checkout(data: CheckoutInput, user: dict = Depends(get_current_user)):
         "",
         "Je souhaite commander :",
     ]
-    for it in data.items:
-        lines.append(f"• {it.get('quantity', 1)}x {it.get('name')} - {float(it.get('price', 0)):,.0f} FCFA")
+    for it in data_items_authoritative:
+        lines.append(f"• {it['quantity']}x {it['name']} - {it['price']:,.0f} FCFA")
     lines += [
         "",
         f"*Total : {total:,.0f} FCFA*",
