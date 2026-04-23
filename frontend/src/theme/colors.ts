@@ -2,9 +2,10 @@ export const colors = {
   bg: "#FAFAFA",
   card: "#FFFFFF",
   muted: "#F3F4F6",
-  primary: "#0A5C36",
-  primaryDark: "#084A2B",
-  secondary: "#F27C22",
+  primary: "#b11f20",
+  primaryDark: "#8a1819",
+  primaryLight: "#FEEEEE",
+  secondary: "#1a1a1a",
   whatsapp: "#25D366",
   text: "#1A1A1A",
   textSecondary: "#4B5563",
@@ -14,6 +15,7 @@ export const colors = {
   warning: "#F59E0B",
   error: "#EF4444",
   info: "#3B82F6",
+  verified: "#2563EB",
 };
 
 export const spacing = {

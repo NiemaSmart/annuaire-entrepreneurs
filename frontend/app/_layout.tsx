@@ -19,6 +19,10 @@ export default function RootLayout() {
             <Stack.Screen name="seller/new-business" options={{ headerShown: false }} />
             <Stack.Screen name="seller/new-product" options={{ headerShown: false }} />
             <Stack.Screen name="admin/dashboard" options={{ headerShown: false }} />
+            <Stack.Screen name="map" options={{ headerShown: false }} />
+            <Stack.Screen name="subscriptions" options={{ headerShown: false }} />
+            <Stack.Screen name="notifications" options={{ headerShown: false }} />
+            <Stack.Screen name="orders" options={{ headerShown: false }} />
           </Stack>
         </CartProvider>
       </AuthProvider>

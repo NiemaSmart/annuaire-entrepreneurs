@@ -154,6 +154,17 @@ class NotificationInput(BaseModel):
     longitude: Optional[float] = None
 
 
+class VerifyInput(BaseModel):
+    verified: bool
+
+
+class AlertSubInput(BaseModel):
+    country: Country
+    sector: Optional[str] = None
+    neighborhood: Optional[str] = None
+    city: Optional[str] = None
+
+
 # ---------- Helpers ----------
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -455,6 +466,103 @@ async def list_countries():
     ]
 
 
+# ---------- Admin: Verified Badge ----------
+@api.post("/admin/businesses/{business_id}/verify")
+async def admin_verify(business_id: str, data: VerifyInput, user: dict = Depends(require_role("admin"))):
+    b = await db.businesses.find_one({"id": business_id})
+    if not b:
+        raise HTTPException(status_code=404, detail="Introuvable")
+    await db.businesses.update_one({"id": business_id}, {"$set": {"verified": data.verified}})
+    return {"ok": True, "verified": data.verified}
+
+
+# ---------- WhatsApp click tracking ----------
+@api.post("/businesses/{business_id}/whatsapp-click")
+async def track_whatsapp_click(business_id: str, request: Request):
+    b = await db.businesses.find_one({"id": business_id})
+    if not b:
+        raise HTTPException(status_code=404, detail="Introuvable")
+    await db.businesses.update_one({"id": business_id}, {"$inc": {"whatsapp_clicks": 1}})
+    await db.wa_clicks.insert_one({
+        "id": str(uuid.uuid4()),
+        "business_id": business_id,
+        "country": b.get("country"),
+        "created_at": now_iso(),
+    })
+    return {"ok": True}
+
+
+# ---------- Admin stats ----------
+@api.get("/admin/stats")
+async def admin_stats(user: dict = Depends(require_role("admin", "relais"))):
+    country_filter = {} if user["role"] == "admin" else {"country": user.get("country")}
+
+    total_businesses = await db.businesses.count_documents({**country_filter, "status": "approved"})
+    pending = await db.businesses.count_documents({**country_filter, "status": "pending"})
+    verified_count = await db.businesses.count_documents({**country_filter, "verified": True})
+
+    by_country = []
+    for code in ["BF", "SN", "NE"]:
+        if user["role"] == "relais" and user.get("country") != code:
+            continue
+        cnt = await db.businesses.count_documents({"country": code, "status": "approved"})
+        by_country.append({"country": code, "count": cnt})
+
+    total_wa = 0
+    pipeline = [{"$match": country_filter}, {"$group": {"_id": None, "total": {"$sum": "$whatsapp_clicks"}}}]
+    async for row in db.businesses.aggregate(pipeline):
+        total_wa = row.get("total") or 0
+
+    # Top 5 by WhatsApp clicks
+    top = await db.businesses.find(
+        {**country_filter, "status": "approved"},
+        {"_id": 0, "id": 1, "name": 1, "country": 1, "whatsapp_clicks": 1},
+    ).sort("whatsapp_clicks", -1).limit(5).to_list(5)
+
+    total_products = await db.products.count_documents({})
+    total_orders = await db.orders.count_documents({})
+    total_users = await db.users.count_documents({})
+
+    return {
+        "total_businesses": total_businesses,
+        "pending": pending,
+        "verified": verified_count,
+        "by_country": by_country,
+        "total_whatsapp_clicks": total_wa,
+        "top_whatsapp": top,
+        "total_products": total_products,
+        "total_orders": total_orders,
+        "total_users": total_users,
+    }
+
+
+# ---------- Alert Subscriptions ----------
+@api.get("/subscriptions")
+async def list_subs(user: dict = Depends(get_current_user)):
+    items = await db.subscriptions.find({"user_id": user["id"]}, {"_id": 0}).to_list(100)
+    return items
+
+
+@api.post("/subscriptions")
+async def create_sub(data: AlertSubInput, user: dict = Depends(get_current_user)):
+    doc = {
+        "id": str(uuid.uuid4()),
+        "user_id": user["id"],
+        **data.dict(),
+        "created_at": now_iso(),
+    }
+    await db.subscriptions.insert_one(doc)
+    return clean(doc.copy())
+
+
+@api.delete("/subscriptions/{sub_id}")
+async def delete_sub(sub_id: str, user: dict = Depends(get_current_user)):
+    r = await db.subscriptions.delete_one({"id": sub_id, "user_id": user["id"]})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Introuvable")
+    return {"ok": True}
+
+
 # ---------- Notifications ----------
 @api.get("/notifications")
 async def list_notifications(user: dict = Depends(get_current_user)):
@@ -552,7 +660,7 @@ async def seed_demo_data():
     ]
 
     businesses = []
-    for n, s, c, city, nh, wa, formal, desc, lat, lon in demo:
+    for idx, (n, s, c, city, nh, wa, formal, desc, lat, lon) in enumerate(demo):
         businesses.append({
             "id": str(uuid.uuid4()),
             "owner_id": vendor_id,
@@ -563,6 +671,8 @@ async def seed_demo_data():
             "latitude": lat, "longitude": lon,
             "logo": None, "cover": None,
             "is_formal": formal,
+            "verified": idx % 4 == 0,  # verify every 4th for demo
+            "whatsapp_clicks": 0,
             "status": "approved",
             "created_at": now_iso(),
         })

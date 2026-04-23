@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView,
-  Platform, ScrollView, Alert, ActivityIndicator,
+  Platform, ScrollView, Alert, ActivityIndicator, Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link, useRouter } from "expo-router";
@@ -38,11 +38,8 @@ export default function Login() {
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <View style={styles.logoWrap}>
-            <View style={styles.logoCircle}>
-              <Text style={styles.logoText}>OC</Text>
-            </View>
-            <Text style={styles.title}>Oui Connect</Text>
-            <Text style={styles.subtitle}>Connectez-vous à votre compte</Text>
+            <Image source={require("../../assets/images/logo.png")} style={styles.logoImg} />
+            <Text style={styles.subtitle}>Annuaire & Marketplace d'Afrique de l'Ouest</Text>
           </View>
 
           <View style={styles.form}>
@@ -112,13 +109,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   container: { padding: 24, flexGrow: 1, justifyContent: "center" },
   logoWrap: { alignItems: "center", marginBottom: 40 },
-  logoCircle: {
-    width: 72, height: 72, borderRadius: 36, backgroundColor: colors.primary,
-    alignItems: "center", justifyContent: "center", marginBottom: 16,
-  },
-  logoText: { color: "#fff", fontSize: 28, fontWeight: "800" },
-  title: { fontSize: 28, fontWeight: "800", color: colors.text },
-  subtitle: { marginTop: 4, color: colors.textSecondary, fontSize: 14 },
+  logoImg: { width: 140, height: 140, resizeMode: "contain", marginBottom: 12, borderRadius: 16 },
+  subtitle: { marginTop: 4, color: colors.textSecondary, fontSize: 13, textAlign: "center" },
   form: { gap: 14 },
   inputWrap: {
     flexDirection: "row", alignItems: "center", gap: 10,

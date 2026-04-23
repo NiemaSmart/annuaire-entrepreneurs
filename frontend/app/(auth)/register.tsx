@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     flex: 1, borderRadius: 16, borderWidth: 2, borderColor: colors.border,
     padding: 16, alignItems: "center", gap: 6, backgroundColor: "#fff",
   },
-  roleCardActive: { borderColor: colors.primary, backgroundColor: "#ECFDF5" },
+  roleCardActive: { borderColor: colors.primary, backgroundColor: "#FEEEEE" },
   roleText: { fontWeight: "700", color: colors.text },
   roleTextActive: { color: colors.primary },
   roleDesc: { fontSize: 12, color: colors.textSecondary },

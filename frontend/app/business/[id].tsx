@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking, ActivityIndicator, Alert } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowLeft, MapPin, Phone, MessageCircle, Plus } from "lucide-react-native";
+import { ArrowLeft, MapPin, Phone, MessageCircle, Plus, BadgeCheck } from "lucide-react-native";
 import { api } from "../../src/api/client";
 import { colors } from "../../src/theme/colors";
 import { useCart } from "../../src/contexts/CartContext";
@@ -34,6 +34,7 @@ export default function BusinessDetail() {
   function openWA() {
     const num = (biz.whatsapp || "").replace(/[^\d]/g, "");
     const msg = encodeURIComponent(`Bonjour ${biz.name}, je vous contacte via Oui Connect.`);
+    api.post(`/businesses/${biz.id}/whatsapp-click`).catch(() => {});
     Linking.openURL(`https://wa.me/${num}?text=${msg}`);
   }
   function call() { Linking.openURL(`tel:${biz.phone}`); }
@@ -57,8 +58,12 @@ export default function BusinessDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         <View style={styles.hero}>
           <View style={styles.logo}><Text style={styles.logoText}>{initials}</Text></View>
-          <Text style={styles.title}>{biz.name}</Text>
-          <Text style={styles.sector}>{biz.sector}</Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <Text style={styles.title}>{biz.name}</Text>
+            {biz.verified && <BadgeCheck size={20} color={colors.verified} />}
+          </View>
+          <Text style={styles.sector}>{biz.sector}{!biz.is_formal ? " · Secteur Informel" : ""}</Text>
+          {biz.verified && <Text style={styles.verifiedTag}>✓ Membre Vérifié</Text>}
           <View style={styles.locRow}>
             <MapPin size={14} color={colors.textSecondary} />
             <Text style={styles.loc}>{biz.neighborhood ? `${biz.neighborhood}, ` : ""}{biz.city} · {biz.country}</Text>
@@ -116,6 +121,7 @@ const styles = StyleSheet.create({
   logoText: { color: "#fff", fontSize: 30, fontWeight: "800" },
   title: { fontSize: 24, fontWeight: "800", color: colors.text, textAlign: "center" },
   sector: { color: colors.primary, fontWeight: "700", marginTop: 4 },
+  verifiedTag: { marginTop: 4, color: colors.verified, backgroundColor: "#DBEAFE", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 6, fontWeight: "800", fontSize: 12 },
   locRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 6 },
   loc: { color: colors.textSecondary, fontSize: 13 },
   section: { marginHorizontal: 16, marginBottom: 16, backgroundColor: "#fff", borderRadius: 16, padding: 16, borderWidth: 1, borderColor: colors.border },

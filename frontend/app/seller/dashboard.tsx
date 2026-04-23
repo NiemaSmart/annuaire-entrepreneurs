@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
   cardHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   cardTitle: { fontWeight: "800", color: colors.text, fontSize: 15, flex: 1 },
   statusBadge: { fontSize: 11, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
-  statusOk: { backgroundColor: "#ECFDF5", color: colors.success },
+  statusOk: { backgroundColor: "#FEEEEE", color: colors.success },
   statusPending: { backgroundColor: "#FEF3E6", color: colors.warning },
   statusReject: { backgroundColor: "#FEE2E2", color: colors.error },
   cardMeta: { color: colors.textSecondary, fontSize: 12, marginTop: 4 },

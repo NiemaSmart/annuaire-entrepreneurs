@@ -1,0 +1,44 @@
+{
+  "summary": "Iteration 2 — Oui Connect v2. Backend: 28/29 passed, 1 skipped (harmless — first business in list had no products for checkout test). All new v2 endpoints verified: POST /api/admin/businesses/{id}/verify (admin 200 toggles+persists, vendeur 403, no-auth 401, bad id 404), POST /api/businesses/{id}/whatsapp-click (no auth, increments counter, 404 on bad id), GET /api/admin/stats (admin full, relais scoped to BF only, vendeur 403, no-auth 401, correct keys + by_country + top_whatsapp), POST/GET/DELETE /api/subscriptions (CRUD + user isolation + 404 on double-delete). Regression: auth/businesses/products/checkout/moderation still green. Frontend mobile-web: login shows OUI CONNECT logo image, primary button computed background = rgb(177,31,32) = #b11f20 ✅, home header has map-btn+notif-btn+logo image, 5 'Vérifié' badges render on seeded verified businesses, Profile has goto-subs & goto-admin, Subscriptions screen adds+deletes entries live, Admin dashboard shows 4 tabs (stats/biz/users/verify with verify visible only for admin), Stats tab renders 6 KPI cards (Entreprises 18, Vérifiés 5, Clics WhatsApp 1, En attente 0, Produits 42, Utilisateurs 15) + Répartition par pays bars for BF/SN/NE + Top 5 WhatsApp list.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "existing (test_api.py checkout)", "issue": "Existing skipped test depends on first business in list having products; not a v2 regression. Safe to leave as SKIP or harden fixture."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "login / home", "issues": ["Console warning: 'Image: style.resizeMode is deprecated. Please use props.resizeMode.' — move resizeMode from StyleSheet to Image prop on the header/login logo Image components.", "Console warning: 'props.pointerEvents is deprecated. Use style.pointerEvents' — minor, comes from RN-web internals."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_v2_features.py",
+    "/app/backend/tests/test_api.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "Optional: move `resizeMode` from style object to `resizeMode` prop on <Image> components (login.tsx header logo and (tabs)/index.tsx headerLogo) to silence RN-web deprecation warning.",
+    "Optional: cleanup accumulated TEST_Biz_* entries from previous iterations (currently 2 extra business cards show on Découvrir). Consider a teardown fixture in test_api.py.",
+    "Optional: test_v2_features.TestAdminVerify leaves the first-listed business with verified=False at end — idempotent but could re-set to original state to keep seed demo clean."
+  ],
+  "critical_code_review_comments": [
+    "server.py grew to 753 lines; continue monorepo → modular split (auth.py, businesses.py, admin.py, subscriptions.py) in next iteration.",
+    "/api/admin/stats includes totals (total_products/total_orders/total_users) that are NOT country-scoped even for relais — relais sees all products/orders/users counts; consider scoping these too or documenting intent.",
+    "/api/businesses/{id}/whatsapp-click is completely unauthenticated and unrate-limited — trivial to inflate. Consider IP-throttle or capture user id when available.",
+    "admin_verify does not return 400 when trying to verify a pending (non-approved) business; acceptable but worth noting.",
+    "/api/subscriptions input accepts arbitrary country/sector strings but no normalization — matching with businesses later may need case-insensitive compare."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_v2_features.py (new, 13 tests)",
+    "/app/test_reports/pytest/pytest_results.xml (regenerated)"
+  ],
+  "success_rate": {"backend": "100% (28/28 executed, 1 skip)", "frontend": "100% on sampled flows"},
+  "seed_data_creation": "No new seed. Tests create ephemeral TEST_ users + 1 subscription (cleaned up). Admin verify toggle leaves state changed on 1 business (intentional: proves persistence).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin dashboard tab testIDs are `tab-stats`, `tab-biz`, `tab-users`, `tab-verify` (NOT tab-businesses/tab-vendors). EXPO_PUBLIC_BACKEND_URL is the source-of-truth URL. Pytest runs in ~9s; keep test_v2_features.py and test_api.py as the regression pair. Backend prioritizes cookie over Bearer in get_current_user, so per-role tests use plain `requests.post/get` (no shared Session) — preserve this pattern.",
+  "rca_of_issue": "No blocking issues this iteration. All v2 features function end-to-end from API to mobile UI."
+}

@@ -1,11 +1,11 @@
 import { useEffect, useState, useCallback } from "react";
 import {
   View, Text, StyleSheet, FlatList, TouchableOpacity, TextInput, ScrollView,
-  ActivityIndicator, RefreshControl, Linking,
+  ActivityIndicator, RefreshControl, Linking, Image,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { Search, MapPin, MessageCircle, Store, Bell } from "lucide-react-native";
+import { Search, MapPin, MessageCircle, Store, Bell, Map as MapIcon, BadgeCheck } from "lucide-react-native";
 import { api } from "../../src/api/client";
 import { colors } from "../../src/theme/colors";
 import { useAuth } from "../../src/contexts/AuthContext";
@@ -56,9 +56,10 @@ export default function Directory() {
     fetchData();
   }, [q, country, sector]);
 
-  function openWhatsApp(num: string, bizName: string) {
+  function openWhatsApp(num: string, bizName: string, bizId: string) {
     const clean = (num || "").replace(/[^\d]/g, "");
     const msg = encodeURIComponent(`Bonjour ${bizName}, je vous ai trouvé sur Oui Connect.`);
+    api.post(`/businesses/${bizId}/whatsapp-click`).catch(() => {});
     Linking.openURL(`https://wa.me/${clean}?text=${msg}`);
   }
 
@@ -76,10 +77,14 @@ export default function Directory() {
             <Text style={styles.logoInitials}>{initials}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.cardTitle} numberOfLines={1}>{item.name}</Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.cardTitle} numberOfLines={1}>{item.name}</Text>
+              {item.verified && <BadgeCheck size={16} color={colors.verified} />}
+            </View>
             <View style={styles.metaRow}>
               <Text style={styles.sectorBadge}>{item.sector}</Text>
               {!item.is_formal && <Text style={styles.informalBadge}>Informel</Text>}
+              {item.verified && <Text style={styles.verifiedBadge}>✓ Vérifié</Text>}
             </View>
           </View>
         </View>
@@ -94,7 +99,7 @@ export default function Directory() {
           <TouchableOpacity
             testID={`whatsapp-${item.id}`}
             style={styles.waBtn}
-            onPress={(e) => { e.stopPropagation?.(); openWhatsApp(item.whatsapp, item.name); }}
+            onPress={(e) => { e.stopPropagation?.(); openWhatsApp(item.whatsapp, item.name, item.id); }}
           >
             <MessageCircle size={14} color="#fff" />
             <Text style={styles.waBtnText}>WhatsApp</Text>
@@ -107,13 +112,21 @@ export default function Directory() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.hello}>Bonjour {user?.name?.split(" ")[0] || ""} 👋</Text>
-          <Text style={styles.title}>Découvrir</Text>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Image source={require("../../assets/images/logo.png")} style={styles.headerLogo} />
+          <View>
+            <Text style={styles.hello}>Bonjour {user?.name?.split(" ")[0] || ""} 👋</Text>
+            <Text style={styles.title}>Découvrir</Text>
+          </View>
         </View>
-        <TouchableOpacity testID="notif-btn" onPress={() => router.push("/notifications")} style={styles.bellBtn}>
-          <Bell size={22} color={colors.text} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: "row", gap: 8 }}>
+          <TouchableOpacity testID="map-btn" onPress={() => router.push("/map")} style={styles.bellBtn}>
+            <MapIcon size={22} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity testID="notif-btn" onPress={() => router.push("/notifications")} style={styles.bellBtn}>
+            <Bell size={22} color={colors.text} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.searchWrap}>
@@ -192,6 +205,9 @@ export default function Directory() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 16, paddingBottom: 8 },
+  headerLogo: { width: 40, height: 40, borderRadius: 8, resizeMode: "contain" },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  verifiedBadge: { fontSize: 11, color: colors.verified, backgroundColor: "#DBEAFE", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: "700" },
   hello: { color: colors.textSecondary, fontSize: 13 },
   title: { fontSize: 26, fontWeight: "800", color: colors.text },
   bellBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#fff", borderWidth: 1, borderColor: colors.border, alignItems: "center", justifyContent: "center" },
@@ -226,8 +242,8 @@ const styles = StyleSheet.create({
   logoInitials: { color: "#fff", fontWeight: "800", fontSize: 16 },
   cardTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
   metaRow: { flexDirection: "row", gap: 6, marginTop: 4, flexWrap: "wrap" },
-  sectorBadge: { fontSize: 11, color: colors.primary, backgroundColor: "#ECFDF5", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: "600" },
-  informalBadge: { fontSize: 11, color: colors.secondary, backgroundColor: "#FEF3E6", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: "600" },
+  sectorBadge: { fontSize: 11, color: colors.primary, backgroundColor: colors.primaryLight, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: "600" },
+  informalBadge: { fontSize: 11, color: colors.warning, backgroundColor: "#FEF3E6", paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, fontWeight: "600" },
   desc: { marginTop: 8, color: colors.textSecondary, fontSize: 13 },
   cardFooter: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 10 },
   locationRow: { flexDirection: "row", alignItems: "center", gap: 4, flex: 1 },

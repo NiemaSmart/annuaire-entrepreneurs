@@ -88,6 +88,14 @@ export default function Profile() {
             </View>
           </TouchableOpacity>
 
+          <TouchableOpacity testID="goto-subs" style={styles.item} onPress={() => router.push("/subscriptions")}>
+            <Bell size={22} color={colors.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.itemTitle}>Mes alertes</Text>
+              <Text style={styles.itemDesc}>S'abonner par quartier ou secteur</Text>
+            </View>
+          </TouchableOpacity>
+
           <TouchableOpacity testID="logout-btn" style={[styles.item, styles.logout]} onPress={handleLogout}>
             <LogOut size={22} color={colors.error} />
             <Text style={[styles.itemTitle, { color: colors.error }]}>Se déconnecter</Text>
@@ -106,7 +114,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 20, fontWeight: "800", color: colors.text },
   email: { color: colors.textSecondary, marginTop: 2 },
   badges: { flexDirection: "row", gap: 8, marginTop: 10, flexWrap: "wrap", justifyContent: "center" },
-  roleBadge: { backgroundColor: "#ECFDF5", color: colors.primary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, fontWeight: "700", fontSize: 12 },
+  roleBadge: { backgroundColor: "#FEEEEE", color: colors.primary, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, fontWeight: "700", fontSize: 12 },
   countryBadge: { backgroundColor: colors.muted, color: colors.text, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 999, fontWeight: "600", fontSize: 12 },
   list: { padding: 16, gap: 10 },
   item: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#fff", borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border },
