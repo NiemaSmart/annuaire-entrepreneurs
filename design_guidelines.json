@@ -1,0 +1,133 @@
+{
+  "project_name": "Oui Connect",
+  "app_type": "hybrid_fullstack",
+  "theme_and_archetype": {
+    "theme": "LIGHT",
+    "archetype": "Archetype 1: Organic & Earthy",
+    "reasoning": "Targeting West African informal and formal sectors requires high approachability, trust, and readability. A light, warm, earthy palette with high-contrast text and vibrant, locally resonant accents (green/orange) matches cultural expectations and maximizes usability in bright environments."
+  },
+  "color_palette": {
+    "background": {
+      "primary": "#FAFAFA",
+      "secondary": "#FFFFFF",
+      "tertiary": "#F3F4F6"
+    },
+    "brand": {
+      "primary": "#0A5C36",
+      "primary_hover": "#084A2B",
+      "secondary": "#F27C22",
+      "whatsapp": "#25D366"
+    },
+    "text": {
+      "primary": "#1A1A1A",
+      "secondary": "#4B5563",
+      "disabled": "#9CA3AF",
+      "inverse": "#FFFFFF"
+    },
+    "status": {
+      "success": "#10B981",
+      "warning": "#F59E0B",
+      "error": "#EF4444",
+      "info": "#3B82F6"
+    },
+    "borders": {
+      "light": "#E5E7EB",
+      "focus": "#0A5C36"
+    }
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Outfit",
+      "body": "Work Sans"
+    },
+    "hierarchy": {
+      "h1": "text-4xl font-bold tracking-tight text-[#1A1A1A]",
+      "h2": "text-2xl font-semibold tracking-tight text-[#1A1A1A]",
+      "h3": "text-xl font-medium text-[#1A1A1A]",
+      "body": "text-base font-normal leading-relaxed text-[#4B5563]",
+      "small": "text-sm font-medium text-[#4B5563]",
+      "label": "text-xs font-semibold tracking-widest uppercase text-[#4B5563]"
+    }
+  },
+  "spacing_and_layout": {
+    "container_padding": "px-6 py-4",
+    "element_gap": "gap-4",
+    "section_margin": "mb-8",
+    "card_padding": "p-6",
+    "border_radius": {
+      "small": "rounded-md",
+      "default": "rounded-xl",
+      "large": "rounded-2xl",
+      "full": "rounded-full"
+    },
+    "shadows": {
+      "card": "shadow-sm",
+      "floating_action": "shadow-lg",
+      "modal": "shadow-2xl"
+    }
+  },
+  "ui_components": {
+    "buttons": {
+      "primary": "bg-[#0A5C36] text-white rounded-xl py-4 px-6 font-medium text-base text-center active:bg-[#084A2B]",
+      "secondary": "bg-transparent border-2 border-[#E5E7EB] text-[#1A1A1A] rounded-xl py-4 px-6 font-medium text-base text-center",
+      "whatsapp": "bg-[#25D366] text-white rounded-xl py-4 px-6 font-medium flex flex-row items-center justify-center gap-2",
+      "floating": "absolute bottom-6 right-6 bg-[#0A5C36] rounded-full p-4 shadow-lg"
+    },
+    "inputs": {
+      "text": "border border-[#E5E7EB] rounded-xl px-4 py-4 bg-white text-[#1A1A1A] text-base placeholder-[#9CA3AF] focus:border-[#0A5C36]",
+      "search": "border-none bg-[#F3F4F6] rounded-xl px-4 py-3 flex flex-row items-center gap-2"
+    },
+    "cards": {
+      "directory_item": "bg-white rounded-2xl p-4 shadow-sm border border-[#E5E7EB] flex flex-col gap-3",
+      "category_item": "bg-white rounded-xl p-4 flex flex-col items-center justify-center gap-2 border border-[#E5E7EB]",
+      "product_item": "bg-white rounded-xl overflow-hidden shadow-sm border border-[#E5E7EB]"
+    },
+    "navigation": {
+      "bottom_tab": "bg-white border-t border-[#E5E7EB] py-3 px-6 flex flex-row justify-between items-center",
+      "header": "bg-white px-6 py-4 flex flex-row items-center justify-between z-50 shadow-sm"
+    }
+  },
+  "interactions_and_motion": {
+    "touch_targets": "Minimum 48x48px for all interactive elements to ensure accessibility.",
+    "active_states": "Use opacity reduction (opacity-70) or darker background colors on press.",
+    "transitions": "Use native React Native reanimated transitions for smooth screen changes. Use bottom sheets for secondary actions instead of full screen modals.",
+    "feedback": "Use haptic feedback on major actions like Add to Cart or WhatsApp Checkout."
+  },
+  "icons_and_assets": {
+    "icon_library": "lucide-react-native",
+    "style": "Use robust, thick-stroke icons (2px stroke) that are culturally clear and universally understood.",
+    "media_urls": [
+      {
+        "category": "onboarding_entrepreneur",
+        "url": "https://images.unsplash.com/photo-1586232880819-5d06b672c942?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjV8MHwxfHNlYXJjaHwyfHxhZnJpY2FuJTIwZW50cmVwcmVuZXVyJTIwbW9iaWxlJTIwcGhvbmV8ZW58MHx8fHwxNzc2OTQ1NjQ3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "African entrepreneur using a mobile phone, perfect for initial onboarding screen."
+      },
+      {
+        "category": "directory_informal_sector",
+        "url": "https://images.pexels.com/photos/13583431/pexels-photo-13583431.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Colorful West African market stall, ideal for representing the informal sector category."
+      },
+      {
+        "category": "directory_formal_sector",
+        "url": "https://images.pexels.com/photos/9301400/pexels-photo-9301400.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "African businessman in formal attire working, ideal for representing the formal sector category."
+      }
+    ]
+  },
+  "accessibility": {
+    "contrast": "Ensure minimum 4.5:1 contrast for all text. White text on primary green meets this.",
+    "literacy_fallback": "Rely heavily on clear iconography alongside text. E.g., a cart icon for marketplace, a storefront for businesses.",
+    "test_ids": "Apply role-based data-testid attributes to all buttons, inputs, and touchable opacities (e.g., data-testid='login-submit-button', data-testid='whatsapp-contact-button')."
+  },
+  "instructions_to_main_agent": [
+    "This is a React Native Expo app, NOT Next.js. Use React Native View, Text, TouchableOpacity, Image components, and apply Tailwind classes using Nativewind.",
+    "Use Lucide-React-Native for icons.",
+    "For the bottom tab navigation, use a custom minimalist design with the primary green color for the active tab.",
+    "The Home screen should feature a prominent search bar and visual category grids with large tap areas.",
+    "Business cards must prominently display a WhatsApp action button.",
+    "Checkout flows should utilize a bottom sheet design pattern for minimal friction.",
+    "Fallback all user profile images to the primary brand color with initials if no image is provided.",
+    "Never use text smaller than 14px (text-sm) for readability.",
+    "Use real image URLs provided in the media_urls section for placeholders in the UI mockup."
+  ]
+}
